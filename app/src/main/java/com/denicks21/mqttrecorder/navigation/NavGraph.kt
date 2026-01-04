@@ -1,12 +1,12 @@
-package com.denicks21.recorder.navigation
+package com.denicks21.mqttrecorder.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.denicks21.recorder.MainActivity
-import com.denicks21.recorder.screens.*
+import com.denicks21.mqttrecorder.MainActivity
+import com.denicks21.mqttrecorder.screens.*
 
 @Composable
 fun NavGraph(navController: NavHostController) {

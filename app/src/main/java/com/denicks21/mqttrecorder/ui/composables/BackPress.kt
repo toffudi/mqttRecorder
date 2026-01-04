@@ -1,4 +1,4 @@
-package com.denicks21.recorder.ui.composables
+package com.denicks21.mqttrecorder.ui.composables
 
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher

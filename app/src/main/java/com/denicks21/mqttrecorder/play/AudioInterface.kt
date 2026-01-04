@@ -1,4 +1,4 @@
-package com.denicks21.recorder.play
+package com.denicks21.mqttrecorder.play
 
 import java.io.File
 

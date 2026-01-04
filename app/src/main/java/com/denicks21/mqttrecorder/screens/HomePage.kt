@@ -1,4 +1,4 @@
-package com.denicks21.recorder.screens
+package com.denicks21.mqttrecorder.screens
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
@@ -30,14 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
-import com.denicks21.recorder.R
-import com.denicks21.recorder.navigation.NavScreens
-import com.denicks21.recorder.ui.composables.BackPress
-import com.denicks21.recorder.ui.theme.DarkGrey
-import com.denicks21.recorder.ui.theme.DarkText
-import com.denicks21.recorder.ui.theme.DarkYellow
-import com.denicks21.recorder.ui.theme.LightText
-import com.denicks21.recorder.ui.theme.LightYellow
+import com.denicks21.mqttrecorder.R
+import com.denicks21.mqttrecorder.navigation.NavScreens
+import com.denicks21.mqttrecorder.ui.composables.BackPress
+import com.denicks21.mqttrecorder.ui.theme.DarkGrey
+import com.denicks21.mqttrecorder.ui.theme.DarkText
+import com.denicks21.mqttrecorder.ui.theme.DarkYellow
+import com.denicks21.mqttrecorder.ui.theme.LightText
+import com.denicks21.mqttrecorder.ui.theme.LightYellow
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable

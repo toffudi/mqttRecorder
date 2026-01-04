@@ -1,4 +1,4 @@
-package com.denicks21.recorder.play
+package com.denicks21.mqttrecorder.play
 
 import android.content.Context
 import android.media.MediaPlayer

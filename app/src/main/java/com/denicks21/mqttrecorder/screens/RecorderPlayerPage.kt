@@ -1,4 +1,4 @@
-package com.denicks21.recorder.screens
+package com.denicks21.mqttrecorder.screens
 
 import android.annotation.SuppressLint
 import android.widget.Toast
@@ -26,13 +26,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.denicks21.recorder.MainActivity
-import com.denicks21.recorder.R
-import com.denicks21.recorder.ui.theme.DarkGrey
-import com.denicks21.recorder.ui.theme.DarkText
-import com.denicks21.recorder.ui.theme.LightText
-import com.denicks21.recorder.ui.theme.LightYellow
+import com.denicks21.mqttrecorder.MainActivity
+import com.denicks21.mqttrecorder.R
+import com.denicks21.mqttrecorder.mqtt.MQTT_TEST_TOPIC
+import com.denicks21.mqttrecorder.mqtt.UplMultipart
+import com.denicks21.mqttrecorder.ui.theme.DarkGrey
+import com.denicks21.mqttrecorder.ui.theme.DarkText
+import com.denicks21.mqttrecorder.ui.theme.LightText
+import com.denicks21.mqttrecorder.ui.theme.LightYellow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
+import java.net.URL
 import java.util.Timer
 import kotlin.concurrent.scheduleAtFixedRate
 
@@ -46,13 +54,17 @@ fun RecorderPlayerPage(navController: NavHostController) {
     var lockedRecordingTime by remember { mutableStateOf(0L) }
     var isRecording by remember { mutableStateOf(false) }
     var isPaused by remember { mutableStateOf(false) }
+    var lastRecordedFile by remember { mutableStateOf<File?>(null) }
+    var mqttTopic by remember { mutableStateOf(MQTT_TEST_TOPIC) }
+    var transcriptionResult by remember { mutableStateOf("") }
+    var isUploading by remember { mutableStateOf(false) }
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(verticalArrangement = Arrangement.Top) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Recorder Player",
+                        text = "MQTT Recorder",
                         color = if (isSystemInDarkTheme()) DarkText else LightText
                     )
                 },
@@ -70,6 +82,37 @@ fun RecorderPlayerPage(navController: NavHostController) {
                 },
                 backgroundColor = if (isSystemInDarkTheme()) LightYellow else DarkGrey
             )
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TextField(
+                    value = mqttTopic,
+                    onValueChange = { mqttTopic = it },
+                    label = { Text("MQTT Topic") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                
+                if (transcriptionResult.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Transcript: $transcriptionResult",
+                        color = if (isSystemInDarkTheme()) LightYellow else DarkGrey,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                
+                if (isUploading) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    CircularProgressIndicator(
+                        color = if (isSystemInDarkTheme()) LightYellow else DarkGrey
+                    )
+                    Text(text = "Uploading & Transcribing...")
+                }
+            }
         }
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -124,7 +167,7 @@ fun RecorderPlayerPage(navController: NavHostController) {
                         FloatingActionButton(
                             onClick = {
                                 val timestamp = System.currentTimeMillis()
-                                val fileName = "Record_${timestamp}.mp3"
+                                val fileName = "Record_${timestamp}.mp4"
                                 val newAudioFile = File(
                                     speechContext.getExternalFilesDir("Records"),
                                     fileName
@@ -133,6 +176,7 @@ fun RecorderPlayerPage(navController: NavHostController) {
                                     speechContext.recorderPlayer.start(newAudioFile)
                                     speechContext.audioFileList.add(newAudioFile)
                                     speechContext.saveFilePath(newAudioFile.absolutePath)
+                                    lastRecordedFile = newAudioFile
                                     if (timer == null) {
                                         timer = Timer()
                                         timer?.scheduleAtFixedRate(0L, 1000L) {
@@ -177,6 +221,77 @@ fun RecorderPlayerPage(navController: NavHostController) {
                                 recordingTime = 0L
                                 isRecording = false
                                 Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show()
+
+                                lastRecordedFile?.let { file ->
+                                    isUploading = true
+                                    CoroutineScope(Dispatchers.IO).launch {
+                                        try {
+                                            val upl = UplMultipart(URL("http://mbr.lan:5000/formdata"))
+                                            upl.uploadFileWithOkHttp(lastRecordedFile!!,"http://mbr.lan:5000/formdata")
+                                        }  catch (e: Exception) {
+                                            isUploading = false
+                                            CoroutineScope(Dispatchers.Main).launch {
+                                                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    }
+                                }
+
+
+                                // Start upload and transcription
+                                //var filePath:String = lastRecordedFile!!.absolutePath
+                                //var fileName:String = lastRecordedFile!!.name
+                                //var cmd = arrayOf(
+                                //    "curl",
+                                //    "-F",
+                                //    "file=@"+filePath+"/"+fileName,
+                                //    "http://mbr.lan:5000/formdata"
+                                //)
+                                //Runtime.getRuntime().exec(cmd)
+
+                                //val upl = UplMultipart(URL("http://mbr.lan:5000/formdata"))
+                                //upl.addFormField("komgl", "test")
+                                /*
+                                upl.addFilePart(
+                                    "file",
+                                    FileInputStream(lastRecordedFile),
+                                    lastRecordedFile!!.name,
+                                    "audio/mp4"
+                                )*/
+                                //upl.setFilePath(lastRecordedFile!!.getPath())
+                                //upl.curl()
+                                /*
+                                lastRecordedFile?.let { file ->
+                                    isUploading = true
+                                    CoroutineScope(Dispatchers.IO).launch {
+                                        try {
+
+
+                                            upl.upload(object : UplMultipart.OnFileUploadedListener {
+                                                override fun onFileUploadingSuccess(response: String) {
+                                                    transcriptionResult = response
+                                                    isUploading = false
+                                                    // Publish to MQTT
+                                                    if (speechContext.mqttClient.isConnected()) {
+                                                        speechContext.mqttClient.publish(mqttTopic, response)
+                                                    }
+                                                }
+
+                                                override fun onFileUploadingFailed(responseCode: Int) {
+                                                    isUploading = false
+                                                    CoroutineScope(Dispatchers.Main).launch {
+                                                        Toast.makeText(context, "Upload failed: $responseCode", Toast.LENGTH_SHORT).show()
+                                                    }
+                                                }
+                                            }) * /
+                                        } catch (e: Exception) {
+                                            isUploading = false
+                                            CoroutineScope(Dispatchers.Main).launch {
+                                                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    }* /
+                                }*/
                             },
                             backgroundColor = if (isSystemInDarkTheme()) DarkGrey else LightYellow
                         ) {

@@ -1,4 +1,4 @@
-package com.denicks21.recorder.ui.theme
+package com.denicks21.mqttrecorder.ui.theme
 
 import androidx.compose.material.Typography
 import androidx.compose.ui.text.TextStyle

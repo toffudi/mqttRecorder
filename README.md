@@ -1,5 +1,6 @@
 # Recorder
 > <b>Author: Nicola De Nicolais</b>
+> <b>Modified by AI/Cursor/toffudi to enhance some functions<b>
 
 ##  📄  Description
 Android application built with Kotlin and Jetpack Compose that shows how to record the input voice and save it in .mp3 files.<br/>

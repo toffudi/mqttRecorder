@@ -1,4 +1,4 @@
-package com.denicks21.recorder.record
+package com.denicks21.mqttrecorder.record
 
 import android.content.Context
 import android.media.MediaRecorder
@@ -27,6 +27,13 @@ class RecorderPlayer(
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             setOutputFile(FileOutputStream(outputFile).fd)
+
+            val bitDepth:Int = 16;
+            val sampleRate:Int = 44100;
+            val bitRate:Int = sampleRate * bitDepth;
+
+            setAudioEncodingBitRate(bitRate);
+            setAudioSamplingRate(sampleRate);
 
             prepare()
             start()

@@ -1,4 +1,4 @@
-package com.denicks21.recorder.screens
+package com.denicks21.mqttrecorder.screens
 
 import android.view.animation.OvershootInterpolator
 import androidx.compose.animation.core.Animatable
@@ -22,11 +22,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.denicks21.recorder.R
-import com.denicks21.recorder.ui.theme.DarkGrey
-import com.denicks21.recorder.ui.theme.DarkSurface
-import com.denicks21.recorder.ui.theme.LightSurface
-import com.denicks21.recorder.ui.theme.LightYellow
+import com.denicks21.mqttrecorder.R
+import com.denicks21.mqttrecorder.ui.theme.DarkGrey
+import com.denicks21.mqttrecorder.ui.theme.DarkSurface
+import com.denicks21.mqttrecorder.ui.theme.LightSurface
+import com.denicks21.mqttrecorder.ui.theme.LightYellow
 import kotlinx.coroutines.delay
 
 @Composable

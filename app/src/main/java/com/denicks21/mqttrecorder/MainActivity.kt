@@ -1,4 +1,4 @@
-package com.denicks21.recorder
+package com.denicks21.mqttrecorder
 
 import android.Manifest
 import android.os.Bundle
@@ -11,10 +11,13 @@ import androidx.compose.material.*
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.core.app.ActivityCompat
-import com.denicks21.recorder.navigation.NavGraph
-import com.denicks21.recorder.play.AudioPlayer
-import com.denicks21.recorder.record.RecorderPlayer
-import com.denicks21.recorder.ui.theme.RecorderTheme
+import com.denicks21.mqttrecorder.navigation.NavGraph
+import com.denicks21.mqttrecorder.play.AudioPlayer
+import com.denicks21.mqttrecorder.record.RecorderPlayer
+import com.denicks21.mqttrecorder.mqtt.MQTTClient
+import com.denicks21.mqttrecorder.mqtt.MQTT_SERVER_URI
+import com.denicks21.mqttrecorder.mqtt.MQTT_CLIENT_ID
+import com.denicks21.mqttrecorder.ui.theme.RecorderTheme
 import com.google.accompanist.navigation.animation.rememberAnimatedNavController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import java.io.File
@@ -22,6 +25,7 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     val recorderPlayer by lazy { RecorderPlayer(applicationContext) }
     val player by lazy { AudioPlayer(applicationContext) }
+    val mqttClient by lazy { MQTTClient(applicationContext, MQTT_SERVER_URI, MQTT_CLIENT_ID) }
     var audioFileList : MutableList<File> = mutableListOf()
 
     @OptIn(ExperimentalAnimationApi::class)
@@ -35,6 +39,11 @@ class MainActivity : ComponentActivity() {
 
         val savedPaths = loadSavedFilePaths()
         audioFileList.addAll(savedPaths.map { File(it) })
+
+        // TODO: Fix MQTT connection for Android 12+ (API 31+)
+        // The Eclipse Paho MQTT library has a bug where it doesn't use FLAG_IMMUTABLE
+        // for PendingIntent, causing crashes on Android 12+. Disabling for now.
+        // mqttClient.connect()
 
         setContent {
             RecorderTheme {
